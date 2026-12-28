@@ -1995,4 +1995,5 @@ a probabilistic defence, and CVEs in dependencies are a different check (`npm au
 ## Credits
 
 Question pictures are credited at `/credits` (`site/public/quiz/credits.json`); several are
-CC BY or CC BY-SA and carry their attribution there. No licence has been chosen for the code yet.
+CC BY or CC BY-SA and carry their attribution there. The code is under the Apache License 2.0
+([LICENSE](../LICENSE)); the pictures, fonts and logos keep their own terms.

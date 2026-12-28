@@ -184,4 +184,8 @@ before you put it on the internet.
 - [deploy/README.md](deploy/README.md): what the deploy scripts do, and how the hosted setup
   differs from EC2.
 
-No licence has been chosen for the code yet. Image credits for the quiz are at `/credits`.
+## License
+
+The code is licensed under the [Apache License 2.0](LICENSE). It does not cover the quiz pictures
+(credited at `/credits`, several under CC BY or CC BY-SA), the Geist fonts
+(`site/public/fonts/OFL.txt`) or the logos in `site/public/logos/`, which keep their own terms.
