@@ -1,0 +1,133 @@
+/* /arena's first half (with arena.css): an open invitation to fool the model. On /info's paper
+   (info.css: tokens, nav, type roles, .stats, .ops, .btn); what is here: the try, the level right
+   now, the ladder of models, the goals with their scores, the lists, and the copy check. */
+.challenge .intro h1 { font-size: clamp(38px, 8vw, 64px); margin-bottom: 18px; }
+.challenge .intro .lede { font-size: 17px; }
+.challenge main > section:not(.intro) { padding-top: 36px; }
+.challenge main > section + section { margin-top: 28px; }
+
+/* try it: pick a trick, see the request, send it; the live panel and the verdict beside it */
+.try .tricks { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+.trick { display: inline-flex; align-items: center; gap: 9px; padding: 8px 14px 8px 9px; border: 1px solid var(--border); background: none; font-size: 14px; font-weight: 600; color: var(--text-secondary); }
+.trick .n { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; border: 1px solid currentColor; font: 600 11px var(--mono); }
+.trick:hover { color: var(--text-primary); background: var(--wash); }
+.trick[aria-selected="true"] { color: var(--page); background: var(--text-primary); border-color: var(--text-primary); }
+.try-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; align-items: start; }
+.try-idea { font-size: 15px; margin-bottom: 12px; max-width: 60ch; }
+.http-req { border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--wash); padding: 12px 14px; font: 13px/1.5 var(--mono); }
+.http-line { margin: 0 0 10px; font: inherit; white-space: pre-wrap; color: var(--text-secondary); }
+.http-line::first-line { color: var(--text-primary); font-weight: 600; }
+.http-field { display: grid; gap: 4px; }
+.http-field .k { color: var(--accent); }
+.http-field input, .http-field textarea { width: 100%; font: 14px/1.45 var(--mono); color: var(--text-primary); background: var(--background); border: 1px solid var(--border); border-radius: var(--radius-md); box-shadow: var(--shadow-2xs); padding: 8px 10px; resize: vertical; }
+.http-field input:focus, .http-field textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent); }
+.http-field .with-btn { display: flex; gap: 6px; }
+.btn.small { padding: 6px 10px; font-size: 12.5px; background: var(--page); border-color: var(--border); }
+.http-extra { margin-top: 8px; color: var(--text-secondary); font-size: 12px; }
+.http-extra::before { content: "+ "; }
+.try-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; margin-top: 14px; }
+.try-actions .btn:disabled { opacity: .6; cursor: progress; }
+.try-out .rs { margin-top: 0; }
+.try-empty { border: 1px dashed var(--border); padding: 16px; color: var(--text-secondary); font-size: 14px; }
+.try-result { margin-top: 16px; }
+.try-verdict { font: 700 26px/1.15 var(--display); letter-spacing: -.01em; margin-bottom: 6px; }
+.try-verdict::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 10px; vertical-align: 4px; background: var(--deemph); }
+.try-verdict.no::before { background: var(--critical); }
+.try-verdict.ok::before { background: var(--good); }
+.try-verdict.warn::before { background: var(--warning); }
+.try-why { font-size: 15px; max-width: 62ch; }
+.try-why + .try-why { margin-top: 8px; }
+.try-raw { margin-top: 12px; font-size: 13px; }
+.try-raw summary { cursor: pointer; font: 500 11.5px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--text-secondary); }
+.try-raw pre { margin: 8px 0 0; padding: 10px 12px; border-radius: var(--radius-md); background: var(--wash); font: 12.5px/1.5 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.try-next { margin-top: 12px; font-size: 13.5px; color: var(--text-secondary); max-width: 62ch; }
+.try-next:empty { display: none; }
+
+/* right now: the level, and the model judging every request at it */
+.now { display: flex; align-items: center; gap: 10px; margin-top: 22px; padding: 12px 14px; border: 1px solid var(--border); border-left: 3px solid var(--lvl, var(--deemph)); border-radius: var(--radius-lg); max-width: 68ch; font-size: 15px; font-weight: 500; }
+.now .adot { width: 10px; height: 10px; border-radius: 50%; background: var(--lvl, var(--deemph)); flex: none; }
+.now.lv-elevated .adot { animation: pulse 1.6s ease-in-out infinite; }
+.now.lv-attack .adot { animation: pulse .8s ease-in-out infinite; }
+/* before the first numbers come back (arena.js, challenge.js): the dot breathes and a light passes through the words */
+.now.loading .adot { animation: pulse 1.4s ease-in-out infinite; }
+.now.loading #now-text, .now.loading #copy-now-text { color: transparent; background: linear-gradient(90deg, var(--text-secondary) 35%, var(--text-primary) 50%, var(--text-secondary) 65%) 0 0 / 300% 100%; -webkit-background-clip: text; background-clip: text; animation: now-shine 2.2s cubic-bezier(.45, 0, .55, 1) infinite; }
+@keyframes now-shine { from { background-position: 100% 0; } to { background-position: 0 0; } }
+@media (prefers-reduced-motion: reduce) { .now.loading .adot, .now.loading #now-text, .now.loading #copy-now-text { animation: none; } }
+
+/* the ladder: one column per alert level, the current one marked */
+.rungs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; border-top: 1px solid var(--border); }
+.rung { position: relative; padding: 14px 16px 16px 0; border-top: 3px solid transparent; margin-top: -2px; color: var(--text-secondary); }
+.rung + .rung { padding-left: 16px; border-left: 1px solid var(--grid); }
+.rung.here { border-top-color: var(--lvl); color: var(--text-primary); }
+.rung .lv { display: flex; align-items: center; gap: 7px; font: 500 11.5px var(--mono); letter-spacing: .1em; text-transform: uppercase; }
+.rung .lv::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--lvl); }
+.rung .model { display: block; margin-top: 8px; font: 700 22px/1.15 var(--display); letter-spacing: -.01em; color: var(--text-primary); }
+.rung:not(.here) .model { color: var(--text-secondary); }
+.rung .effort { display: block; margin-top: 3px; font-size: 13px; }
+.rung .you { position: absolute; top: 12px; right: 12px; font: 600 10.5px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--lvl); }
+
+/* the first reader: the model that reads every request, and the one it hands a trick up to */
+.challenge .first { font-size: 16px; max-width: 68ch; margin-bottom: 14px; }
+.challenge .first b { font-weight: 600; }
+
+/* what counts: each tripwire with its score, by model */
+.goals { border-top: 1px solid var(--border); }
+.goal { padding: 16px 0; border-bottom: 1px solid var(--grid); }
+.goal-h { display: flex; align-items: baseline; justify-content: space-between; gap: 6px 16px; flex-wrap: wrap; }
+.goal h3 { font: 700 20px/1.25 var(--display); letter-spacing: -.01em; }
+.goal .score { font: 500 12px var(--mono); letter-spacing: .04em; color: var(--text-secondary); white-space: nowrap; }
+.goal.hit .score { color: var(--critical); }
+.goal .how { margin-top: 4px; font-size: 15px; max-width: 68ch; }
+.goal .by { margin-top: 6px; color: var(--text-secondary); font: 12.5px var(--mono); }
+.goal .by .hit { color: var(--critical); }
+.challenge .note a, .challenge .lede a, .walls a { color: var(--accent); text-underline-offset: 3px; }
+
+/* fooled: the latest catches */
+.fame .who { font-weight: 600; }
+.fame .you { margin-left: 6px; padding: 1px 6px; border-radius: 3px; background: var(--critical); color: #fff; font: 600 10.5px var(--mono); letter-spacing: .06em; text-transform: uppercase; vertical-align: 1px; }
+.fame .m { font-weight: 600; }
+
+/* not on the scoreboard, and the rules */
+.walls, .rules { border-top: 1px solid var(--border); max-width: 76ch; }
+.walls li, .rules li { padding: 12px 0 12px 22px; border-bottom: 1px solid var(--grid); position: relative; font-size: 15px; }
+.walls li::before, .rules li::before { content: ""; position: absolute; left: 2px; top: 20px; width: 8px; height: 2px; background: var(--text-secondary); }
+.walls b { font-weight: 600; }
+.walls .n { display: block; margin-top: 3px; color: var(--text-secondary); font-size: 13.5px; }
+.walls .n:empty { display: none; }
+.walls code { font: 13px var(--mono); background: var(--wash); padding: 1px 5px; border-radius: 3px; }
+.challenge .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+.challenge main { padding-bottom: 64px; }
+
+@media (max-width: 820px) {
+  .try-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  .rungs { grid-template-columns: 1fr; }
+  .rung + .rung { padding-left: 0; border-left: 0; border-top: 1px solid var(--grid); }
+  .rung.here { border-top: 3px solid var(--lvl); }
+}
+
+/* copying the quiz: the traps right now, and the check of a copy */
+.copy .lede { font-size: 16px; max-width: 68ch; }
+.copy .now { --lvl: var(--accent); margin: 14px 0 20px; }
+.copy .looks { margin-top: 14px; max-width: 76ch; font-size: 14.5px; }
+.copy .looks summary { cursor: pointer; color: var(--text-secondary); font-size: 14px; }
+.copy .looks summary:hover { color: var(--text-primary); }
+.copy .looks p { margin-top: 8px; }
+.copy .looks a { color: var(--accent); text-underline-offset: 3px; }
+.copy .sub-h { margin: 28px 0 10px; font: 700 20px/1.25 var(--display); letter-spacing: -.01em; }
+.copy .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 10px; }
+.copy .size { font: 12px var(--mono); color: var(--text-secondary); }
+.check { max-width: 80ch; }
+.check .lbl { display: block; margin-bottom: 8px; font-size: 15px; }
+.check textarea { display: block; width: 100%; min-height: 150px; padding: 12px 14px; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--wash); color: var(--text-primary); font: 13px/1.55 var(--mono); resize: vertical; }
+.check textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 0; }
+.challenge button.btn[disabled] { opacity: .55; cursor: progress; }
+.verdict { margin-top: 18px; padding: 16px 18px; border: 1px solid var(--border); border-left: 3px solid var(--deemph); max-width: 80ch; }
+.verdict.caught { border-left-color: var(--critical); }
+.verdict.clean { border-left-color: var(--good); }
+.verdict .big { font: 700 clamp(22px, 3.4vw, 30px)/1.2 var(--display); letter-spacing: -.01em; }
+.verdict.caught .big em { font-style: normal; color: var(--critical); }
+.verdict p + p { margin-top: 8px; }
+.verdict a { color: var(--accent); }
+.verdict .actions { margin-top: 14px; }

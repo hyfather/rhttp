@@ -1,0 +1,127 @@
+# The "Deploy to Modal" button: runs deploy/hosted.sh modal from your fork.
+# It also runs on every push to main (each merged pull request) that changes something the
+# backend is built from (the paths below), so the backend follows main. Docs-only merges skip it.
+# A push to a copy that has no Modal secrets yet skips the deploy instead of failing.
+#
+# Repository secrets (Settings → Secrets and variables → Actions):
+#   MODAL_TOKEN_ID, MODAL_TOKEN_SECRET   required: modal.com/settings → API Tokens
+#   IA_ORIGIN_SECRET                     required: any long random string (openssl rand -hex 32).
+#                                        Vercel sends it with every request; you paste the same
+#                                        value into the Deploy to Vercel form.
+#   AI_GATEWAY_API_KEY                   optional: a Vercel AI Gateway key. With it /admin can put any model
+#                                        in the gateway's catalog at the core of the loop; it also
+#                                        stands in for ANTHROPIC_API_KEY when that is missing
+#   ANTHROPIC_API_KEY                    required: Claude reads every request that needs the model.
+#                                        Without it the deploy stops, unless you run it with
+#                                        "mock" ticked (a scripted stand-in answers instead)
+#   IA_ADMIN_TOKEN                       optional: the key /admin asks for; also opens /_ia/dash?token=<this>.
+#                                        Set it here, not on Vercel or in the Modal Secret: each
+#                                        deploy rewrites the Modal Secret from these secrets
+#   VERCEL_TOKEN, VERCEL_PROJECT_ID, VERCEL_ORG_ID, IA_PUBLIC_HOST
+#                                        optional, once the Vercel project exists: exact cache
+#                                        purges and IP bans (deploy/README.md)
+name: Deploy to Modal
+
+on:
+  push:
+    branches: [main]
+    # What the Modal image and the deploy read: deploy/modal/app.py adds src/, site/ and the
+    # package files; hosted.sh does the rest. Of site/public (the pages, which Vercel serves) the
+    # backend reads only robots.txt (src/decoy.ts), so a change to a page doesn't restart it:
+    # a restart is a minute of 503s and every warm agent started again.
+    paths:
+      - src/**
+      - site/**
+      - "!site/public/**"
+      - site/public/robots.txt
+      - package.json
+      - package-lock.json
+      - deploy/modal/**
+      - deploy/hosted.sh
+      - deploy/hosted.env.example
+      - .github/workflows/deploy-modal.yml
+  workflow_dispatch:
+    inputs:
+      mock:
+        description: Use the mock engine (a script, not Claude) instead of the model
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency: deploy-modal
+
+jobs:
+  deploy:
+    # Freeze: set the repository variable IA_DEPLOY_FREEZE to 1 (Settings → Secrets and variables
+    # → Actions → Variables) and merges stop redeploying the backend, for a launch or an incident.
+    # Running the workflow by hand still deploys. Unfreeze by deleting the variable, then run the
+    # workflow once so the backend catches up with main.
+    if: github.event_name != 'push' || vars.IA_DEPLOY_FREEZE != '1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install --quiet modal
+      - name: Deploy the backend
+        env:
+          MODAL_TOKEN_ID: ${{ secrets.MODAL_TOKEN_ID }}
+          MODAL_TOKEN_SECRET: ${{ secrets.MODAL_TOKEN_SECRET }}
+          IA_ORIGIN_SECRET: ${{ secrets.IA_ORIGIN_SECRET }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          AI_GATEWAY_API_KEY: ${{ secrets.AI_GATEWAY_API_KEY }}
+          IA_ADMIN_TOKEN: ${{ secrets.IA_ADMIN_TOKEN }}
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          IA_PUBLIC_HOST: ${{ secrets.IA_PUBLIC_HOST }}
+          MOCK: ${{ inputs.mock }}
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = push ] && [ -z "$MODAL_TOKEN_ID$MODAL_TOKEN_SECRET" ]; then
+            echo "::notice::No Modal secrets in this repository, so this push doesn't deploy the backend. Add them (see the top of this file) to deploy on every push to main."
+            exit 0
+          fi
+          missing=""
+          for name in MODAL_TOKEN_ID MODAL_TOKEN_SECRET IA_ORIGIN_SECRET; do
+            [ -n "${!name}" ] || missing="$missing $name"
+          done
+          if [ -n "$missing" ]; then
+            echo "::error::Add these repository secrets (Settings → Secrets and variables → Actions), then run this again:$missing"
+            exit 1
+          fi
+          if [ "${#IA_ORIGIN_SECRET}" -lt 24 ]; then
+            echo "::error::IA_ORIGIN_SECRET must be at least 24 characters (openssl rand -hex 32)"
+            exit 1
+          fi
+          # Stable across deploys without one more secret to manage.
+          IA_CLIENT_SALT="$(printf 'salt:%s' "$IA_ORIGIN_SECRET" | sha256sum | cut -c1-32)"
+          export IA_CLIENT_SALT
+          flags=""
+          # The backend is Claude: a missing key is a mistake to fix, not a reason to quietly
+          # deploy a script in its place. The mock engine runs only when asked for.
+          if [ "$MOCK" = true ]; then
+            flags="--mock"
+          elif [ -z "$ANTHROPIC_API_KEY$AI_GATEWAY_API_KEY" ]; then
+            echo "::error::Add the ANTHROPIC_API_KEY repository secret (or AI_GATEWAY_API_KEY, a Vercel AI Gateway key) so a model can answer requests, or run this again with \"mock\" ticked to deploy without the model"
+            exit 1
+          fi
+          deploy/hosted.sh modal $flags
+
+          url="$(sed -n 's/^IA_ORIGIN_URL=//p' deploy/.env.hosted | tail -1)"
+          {
+            echo "## The backend is on Modal"
+            echo
+            if [ -n "$flags" ]; then echo "Running on the **mock engine**: add the \`ANTHROPIC_API_KEY\` secret and run this again for the real model."; echo; fi
+            echo "Now put Vercel in front of it: import **this repository** at <https://vercel.com/new> and set two environment variables:"
+            echo
+            echo "| Name | Value |"
+            echo "|---|---|"
+            echo "| \`IA_ORIGIN_URL\` | \`$url\` |"
+            echo "| \`IA_ORIGIN_SECRET\` | the value of your \`IA_ORIGIN_SECRET\` secret |"
+            echo
+            echo "The backend answers nothing without that secret, so its URL alone is of no use to anyone."
+          } >> "$GITHUB_STEP_SUMMARY"

@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<!-- The front page: what this site is, how it works, and its numbers and past requests, live. The
+     quiz is at /play. Everything that explains the site is written here; the data is one answer
+     (landing.js, GET /_ia/info/landing), asked for again every 15 s or so. Under heavy load it is
+     frozen (src/surge.ts) and this is a static page. No request on it runs a model. -->
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="same-origin">
+<title>rHTTP: a site run by a model instead of code</title>
+<meta name="description" content="Reasoning HTTP runs business logic directly on a model, instead of static code in an app server. The Too Online Quiz is a way to test it: every request is read and answered by an AI agent.">
+<meta property="og:title" content="rHTTP: a site run by a model instead of code">
+<meta property="og:description" content="A 56-question quiz with no application code behind it. An AI agent reads and answers every request. Play it, try to fool it, or look through what the agents did.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/theme.css?v=1">
+<link rel="stylesheet" href="/info.css?v=35">
+<link rel="stylesheet" href="/nav.css?v=6">
+<link rel="stylesheet" href="/landing.css?v=3">
+<script src="/nav.js?v=4" defer></script>
+<script src="/landing.js?v=3" defer></script>
+<script src="/track.js?v=2" defer></script>
+<script src="/vercel-analytics.js?v=1" defer></script>
+</head>
+<body class="viz-root">
+<a class="skip" href="#main">Skip to content</a>
+<header class="topnav">
+  <div class="wrap topnav-inner">
+    <a class="brand" href="/">rHTTP</a>
+    <!-- the site's nav (site/public/nav.js, nav.css): the brand, and one menu for everything -->
+    <div class="nav-actions">
+      <div class="nav-menu" id="nav-menu">
+        <button type="button" class="nav-trigger" id="nav-trigger" aria-expanded="false" aria-controls="nav-panel">
+          <span class="nav-bars" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span>Menu</span>
+          <span class="nav-avatar" id="avatar" aria-hidden="true" hidden></span>
+        </button>
+        <div class="nav-panel" id="nav-panel" hidden>
+          <nav class="nav-sec" aria-label="Site">
+            <p class="nav-label">Explore</p>
+          <a class="nav-item" href="/play">
+            <span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></span>
+            <span class="nav-t">Play the quiz</span>
+            <span class="nav-d">56 illustrated questions, five rounds.</span>
+            <span class="nav-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span>
+          </a>
+          <a class="nav-item" href="/arena">
+            <span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 11c-1.5 0-2.5.5-3 2"/><path d="M4 6a2 2 0 0 0-2 2v4a5 5 0 0 0 5 5 8 8 0 0 1 5 2 8 8 0 0 1 5-2 5 5 0 0 0 5-5V8a2 2 0 0 0-2-2h-3a8 8 0 0 0-5 2 8 8 0 0 0-5-2z"/><path d="M6 11c1.5 0 2.5.5 3 2"/></svg></span>
+            <span class="nav-t">Fool the model</span>
+            <span class="nav-d">By hand, or send your agent.</span>
+            <span class="nav-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span>
+          </a>
+          <a class="nav-item" href="/info">
+            <span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7v14"/><path d="M16 12h2"/><path d="M16 8h2"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/><path d="M6 12h2"/><path d="M6 8h2"/></svg></span>
+            <span class="nav-t">Learn more about rHTTP</span>
+            <span class="nav-d">Every request here is read by a model.</span>
+            <span class="nav-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span>
+          </a>
+          </nav>
+        <!-- the player (site/public/nav.js keeps who is signed in; the quiz and the arena tell it) -->
+        <div class="nav-sec" id="account" hidden>
+          <p class="nav-label">Signed in</p>
+          <div class="nav-who"><span class="nav-avatar lg" id="avatar-lg" aria-hidden="true"></span><span><b id="who"></b><span class="nav-d" id="who-score"></span></span></div>
+          <button type="button" class="nav-row nav-danger" id="logout">Log out</button>
+        </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+  <section class="intro">
+    <div class="hero">
+      <h1>Reasoning HTTP (rHTTP) runs business logic directly on a model, instead of static code in an app server.</h1>
+      <!-- whether there is room to play; open unless landing.js hears otherwise (/play asks for itself) -->
+      <div class="gate" id="gate" data-state="open">
+        <div role="status" aria-live="polite">
+          <p class="gate-h"><span class="gate-dot" aria-hidden="true"></span><span id="gate-h">Try it out</span></p>
+          <p class="gate-p" id="gate-p" hidden></p>
+          <p class="gate-note" id="gate-note" hidden></p>
+        </div>
+        <p class="gate-p gate-about">The Too Online Quiz is 56 illustrated questions on Silicon Valley and internet culture, with no application code behind them. An AI agent handles every request, from sign-up to leaderboard.</p>
+        <p class="gate-go">
+          <a class="btn solid" id="gate-play" href="/play">Play the quiz</a>
+          <a class="btn" id="gate-fool" href="/arena">Try to fool it</a>
+          <a class="gate-in" id="gate-in" href="/play?in=1" hidden>Already playing? Go in</a>
+        </p>
+      </div>
+    </div>
+    <dl class="stats land-stats" id="stats" hidden></dl>
+    <p class="note asof" id="asof" data-state=""><span class="asof-dot" aria-hidden="true"></span><span id="asof-text">Loading the numbers.</span></p>
+  </section>
+
+  <section aria-labelledby="runs-h" id="runs">
+    <div class="sec-h"><h2 class="label" id="runs-h">Past requests</h2><span class="sub" id="runs-sub"></span></div>
+    <p class="lede">Real requests this site answered. Open one to see where its time went, or replay it at the speed it ran.</p>
+    <div class="pick">
+      <div class="tabs small" role="group" aria-label="Kind of request" id="runs-tabs"></div>
+      <label class="pick-model" for="runs-model">Model <select id="runs-model"></select></label>
+    </div>
+    <ol class="reqs" id="runs-list"></ol>
+    <button type="button" class="more" id="runs-more" hidden></button>
+    <p class="empty-note" id="runs-empty">Loading past requests.</p>
+    <ul class="key" aria-label="What the colours mean"><li class="k-queue">In line</li><li class="k-model">Model thinking</li><li class="k-calls">Tool calls</li></ul>
+    <p class="note">You see tools, tables and timings. What a visitor sent and what they got back stay private.</p>
+  </section>
+
+  <section aria-labelledby="path-h" id="how">
+    <div class="sec-h"><h2 class="label" id="path-h">What happens to a request</h2></div>
+    <ol class="path">
+      <li><b>It arrives.</b> The gateway checks the session cookie and seals any password, so the model never sees one. It doesn’t validate, look up or log in anything itself.</li>
+      <li><b>Known answers go straight out.</b> A public answer an agent gave earlier is served again until the data behind it changes. An attack an agent already refused is refused again without a model.</li>
+      <li><b>It joins the line.</b> The next free agent takes it, usually within a few milliseconds. In a crowd this is where the wait is.</li>
+      <li><b>An agent reads it.</b> Its instructions are the quiz’s rules, written in plain English. It also sees how this visitor has behaved lately.</li>
+      <li><b>It works.</b> The agent writes and runs its own SQL. It can also check a password, block a visitor or call a person. It has no shell, no files and no web access.</li>
+      <li><b>The changes are checked.</b> Each run is one transaction, limited to the tables and rows its route allows. Plain SQL checks look for anything a fooled model might have saved.</li>
+      <li><b>It answers.</b> The agent writes the HTTP response itself, status code included.</li>
+    </ol>
+    <div class="table-wrap"><table class="routes rhttp" aria-label="An app server compared with Reasoning HTTP">
+      <thead><tr><td></td><th scope="col">App server</th><th scope="col">Reasoning HTTP</th></tr></thead>
+      <tbody>
+        <tr><th scope="row" class="name">Handles the request</th><td>Static code</td><td>An AI agent</td></tr>
+        <tr><th scope="row" class="name">Decides from</th><td>Rules written in advance</td><td>The request, earlier requests and other signals</td></tr>
+        <tr><th scope="row" class="name">Role of code</th><td>Runs in the request path</td><td>A tool the agent calls</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section aria-labelledby="speed-h" id="speed" hidden>
+    <div class="sec-h"><h2 class="label" id="speed-h">Speed by model</h2><span class="sub" id="speed-sub"></span></div>
+    <p class="lede">Models take turns answering, so each is timed on the same traffic.</p>
+    <div class="tabs small speed-tabs" role="group" aria-label="Kind of request" id="speed-tabs"></div>
+    <div class="table-wrap"><table class="routes speed-t" id="speed-table" aria-label="Average response time by model"></table></div>
+    <p class="note">The time is from the request arriving to the full answer, waiting included.</p>
+  </section>
+
+  <section aria-labelledby="guard-h" id="guard">
+    <div class="sec-h"><h2 class="label" id="guard-h">How it defends itself</h2></div>
+    <p class="lede">The site assumes every caller may be hostile, signed-in players included.</p>
+    <ol class="ladder" id="ladder" aria-label="What each alert level runs" hidden></ol>
+    <dl class="guards">
+      <div><dt>Alert level</dt><dd>When the traffic looks like an attack, every request moves to a stronger model. It steps back down after five quiet minutes.</dd></div>
+      <div><dt>Hand-ups</dt><dd>A model that suspects a trick stops and hands the request to the strongest one, which starts over. <span class="live-n" id="n-handups"></span></dd></div>
+      <div><dt>Reflexes</dt><dd>When an agent refuses an attack that will come back unchanged, the gateway learns to refuse the next one in under a millisecond. <span class="live-n" id="n-reflexes"></span></dd></div>
+      <div><dt>Decoys</dt><dd>Someone probing for secrets may get a made-up one. Using it blocks them and raises the alert.</dd></div>
+      <div><dt>Small blast radius</dt><dd>Each route can write only certain columns, and only the signed-in player’s own rows. A fooled model can’t reach anyone else’s.</dd></div>
+      <div><dt>Budget</dt><dd>Model spend is capped per visitor, per address and for the whole site. <span class="live-n" id="n-budget"></span></dd></div>
+      <div><dt>An agent on call</dt><dd>Every few minutes another agent reads the metrics. It can change capacity, ban an address, roll back a bad release or call the owner.</dd></div>
+    </dl>
+  </section>
+
+  <section aria-labelledby="more-h">
+    <div class="sec-h"><h2 class="label" id="more-h">Read more, or run your own</h2></div>
+    <p class="lede">Why build it this way: <a href="https://engmanager.substack.com/p/production-is-no-place-for-code" target="_blank" rel="noopener">Production Is No Place for Code</a>. The site is open source, and the agents run in one container with Vercel in front.</p>
+    <p class="deploy-actions">
+      <a class="btn" href="https://engmanager.substack.com/p/production-is-no-place-for-code" target="_blank" rel="noopener">Read the essay</a>
+      <a class="btn" href="https://github.com/hyfather/rhttp" target="_blank" rel="noopener">Source on GitHub</a>
+      <a class="btn" href="https://github.com/hyfather/rhttp#deploy-your-own" target="_blank" rel="noopener">Run your own</a>
+    </p>
+  </section>
+
+  <footer class="foot"><a href="/info">All the numbers</a> <a href="/credits">Image credits</a> Stack: Vercel, Modal, node, sqlite, duckdb, claude code agents.</footer>
+</main>
+</body>
+</html>

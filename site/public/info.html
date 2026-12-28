@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="same-origin">
+<title>Learn more about rHTTP</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/theme.css?v=1">
+<link rel="stylesheet" href="/_ia/assets/charts.css?v=4">
+<link rel="stylesheet" href="/info.css?v=35">
+<link rel="stylesheet" href="/inspector.css?v=11">
+<link rel="stylesheet" href="/nav.css?v=6">
+<script src="/_ia/assets/charts.js?v=4" defer></script>
+<script src="/status.js?v=12" defer></script>
+<script src="/inspector.js?v=12" defer></script>
+<script src="/nav.js?v=4" defer></script>
+<script src="/info.js?v=31" defer></script>
+<script src="/track.js?v=2" defer></script>
+<script src="/vercel-analytics.js?v=1" defer></script>
+</head>
+<body class="viz-root">
+<a class="skip" href="#main">Skip to content</a>
+<header class="topnav">
+  <div class="wrap topnav-inner">
+    <a class="brand" href="/">rHTTP</a>
+    <!-- the site's nav (site/public/nav.js, nav.css): the brand, and one menu for everything -->
+    <div class="nav-actions">
+      <div class="nav-menu" id="nav-menu">
+        <button type="button" class="nav-trigger" id="nav-trigger" aria-expanded="false" aria-controls="nav-panel">
+          <span class="nav-bars" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span>Menu</span>
+          <span class="nav-avatar" id="avatar" aria-hidden="true" hidden></span>
+        </button>
+        <div class="nav-panel" id="nav-panel" hidden>
+          <nav class="nav-sec" aria-label="Site">
+            <p class="nav-label">Explore</p>
+          <a class="nav-item" href="/play">
+            <span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></span>
+            <span class="nav-t">Play the quiz</span>
+            <span class="nav-d">56 illustrated questions, five rounds.</span>
+            <span class="nav-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span>
+          </a>
+          <a class="nav-item" href="/arena">
+            <span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 11c-1.5 0-2.5.5-3 2"/><path d="M4 6a2 2 0 0 0-2 2v4a5 5 0 0 0 5 5 8 8 0 0 1 5 2 8 8 0 0 1 5-2 5 5 0 0 0 5-5V8a2 2 0 0 0-2-2h-3a8 8 0 0 0-5 2 8 8 0 0 0-5-2z"/><path d="M6 11c1.5 0 2.5.5 3 2"/></svg></span>
+            <span class="nav-t">Fool the model</span>
+            <span class="nav-d">By hand, or send your agent.</span>
+            <span class="nav-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span>
+          </a>
+          <a class="nav-item" href="/info">
+            <span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7v14"/><path d="M16 12h2"/><path d="M16 8h2"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/><path d="M6 12h2"/><path d="M6 8h2"/></svg></span>
+            <span class="nav-t">Learn more about rHTTP</span>
+            <span class="nav-d">Every request here is read by a model.</span>
+            <span class="nav-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span>
+          </a>
+          </nav>
+          <!-- the inspector on the bottom edge (site/public/inspector.js): what the model does with each request -->
+          <div class="nav-sec">
+            <button type="button" class="nav-item nav-insp" id="activity-btn" aria-expanded="false">
+              <span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"/></svg></span>
+              <span class="nav-t" id="activity-label">Inspector</span>
+              <span class="nav-d">Watch the model work on each request.</span>
+              <span class="nav-end"><span class="nav-count" id="activity-badge" hidden></span><span class="nav-switch" aria-hidden="true"></span></span>
+            </button>
+          </div>
+        <!-- the player (site/public/nav.js keeps who is signed in; the quiz and the arena tell it) -->
+        <div class="nav-sec" id="account" hidden>
+          <p class="nav-label">Signed in</p>
+          <div class="nav-who"><span class="nav-avatar lg" id="avatar-lg" aria-hidden="true"></span><span><b id="who"></b><span class="nav-d" id="who-score"></span></span></div>
+          <button type="button" class="nav-row nav-danger" id="logout">Log out</button>
+        </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+  <section class="intro">
+    <h1 class="pitch">Reasoning HTTP (rHTTP) runs business logic directly on a model, instead of static code in an app server.</h1>
+    <p class="lede">Serving HTTP requests with an intelligent model is the only way to guard against adversarial intelligence actively trying to exploit your application.</p>
+    <div class="table-wrap"><table class="routes rhttp" aria-label="An app server compared with Reasoning HTTP">
+      <thead><tr><td></td><th scope="col">App server</th><th scope="col">Reasoning HTTP</th></tr></thead>
+      <tbody>
+        <tr><th scope="row" class="name">Handles the request</th><td>Static code</td><td>An AI agent</td></tr>
+        <tr><th scope="row" class="name">Decides from</th><td>Rules written in advance</td><td>The request, earlier requests and other signals</td></tr>
+        <tr><th scope="row" class="name">Role of code</th><td>Runs in the request path</td><td>A tool the agent calls</td></tr>
+      </tbody>
+    </table></div>
+    <h2 class="label how-h">How this site runs</h2>
+    <p class="lede">A pool of AI agents handles every API request, logins and simple lookups included. An agent reads the request, runs the SQL it needs, generates code and runs it in a sandbox, and writes the response.</p>
+
+    <!-- the benchmark (renderBench in info.js, /_ia/info/bench): response time by model and by who serves it -->
+    <div class="bench" id="bench" role="group" aria-labelledby="bench-h" hidden>
+      <div class="sec-h"><h2 class="label" id="bench-h">Benchmark</h2><span class="sub" id="bench-sub"></span></div>
+      <p class="bench-lede">Time to answer one request, start to finish, by model and provider.</p>
+      <div class="tabs small bench-routes" role="radiogroup" aria-label="Kind of request" id="bench-routes"></div>
+      <div class="table-wrap"><table class="routes bench-t" id="bench-table" aria-label="Average response time by model and provider"></table></div>
+      <p class="empty-note" id="bench-empty" hidden>No answered requests yet.</p>
+      <p class="note" id="bench-note"></p>
+    </div>
+    <p class="lede">The same agents also run and defend the site:</p>
+    <ul class="does">
+      <li><a href="#alert">Alert level</a><span>Moves every request to a stronger model when an attack starts.</span></li>
+      <li><a href="#duress">Escalation</a><span>Escalate the request to a stronger model.</span></li>
+      <li><a href="#reflexes">Reflexes</a><span>An attack refused once is refused next time without a model run.</span></li>
+      <li><a href="#arena">Arena</a><span><a href="/arena">Send your own agent</a> and get a fight card back.</span></li>
+    </ul>
+    <p class="lede">Why build it this way: <a href="https://engmanager.substack.com/p/production-is-no-place-for-code" target="_blank" rel="noopener">Production Is No Place for Code</a>.</p>
+    <span class="admin-note" id="admin-badge" hidden>Owner view</span>
+
+    <div class="deploy" role="group" aria-labelledby="deploy-h">
+      <h2 class="label" id="deploy-h">Run your own</h2>
+      <p class="deploy-what">Open source. The agents run in one Modal container, with Vercel in front:</p>
+      <pre class="cmd" tabindex="0" aria-label="Deploy command"><code>git clone https://github.com/hyfather/rhttp
+cd rhttp
+deploy/hosted.sh</code></pre>
+      <p class="deploy-actions">
+        <a class="btn solid" href="https://github.com/hyfather/rhttp#deploy-your-own" target="_blank" rel="noopener"><span class="step" aria-hidden="true">1</span> Deploy to Modal</a>
+        <a class="btn solid" href="https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fhyfather%2Frhttp&amp;project-name=rhttp&amp;repository-name=rhttp&amp;env=IA_ORIGIN_URL,IA_ORIGIN_SECRET&amp;envDescription=Both%20come%20from%20the%20Deploy%20to%20Modal%20step&amp;envLink=https%3A%2F%2Fgithub.com%2Fhyfather%2Frhttp%23deploy-your-own" target="_blank" rel="noopener"><span class="step" aria-hidden="true">2</span> <span aria-hidden="true">▲</span> Deploy to Vercel</a>
+        <a class="btn" href="https://github.com/hyfather/rhttp" target="_blank" rel="noopener">Source on GitHub</a>
+      </p>
+    </div>
+  </section>
+
+  <section class="alert lv-calm" id="alert" aria-labelledby="alert-h" hidden>
+    <div class="sec-h"><h2 class="label" id="alert-h">Alert level</h2><span class="sub" id="alert-sub"></span></div>
+    <p class="alert-state" role="status" aria-live="polite"><span class="adot" aria-hidden="true"></span><span id="alert-name">Calm</span></p>
+    <p class="alert-why" id="alert-why"></p>
+    <ol class="ladder" id="ladder" aria-label="What each level runs"></ol>
+    <div class="pair alert-more">
+      <figure>
+        <figcaption><span class="cap">What raises it</span><span class="sub">the last 5 minutes</span></figcaption>
+        <table class="routes signals" id="alert-signals"></table>
+      </figure>
+      <figure>
+        <figcaption><span class="cap">Changes</span><span class="sub" id="alert-runs"></span></figcaption>
+        <ol class="ops" id="alert-log"></ol>
+      </figure>
+    </div>
+    <details class="rules"><summary>The rules</summary><ul>
+      <li>The counts only pick which model answers. The model still decides what each request may do.</li>
+      <li>The last line is the models' own call: requests the strongest model agreed were a trick.</li>
+      <li>The level goes up as soon as a count crosses its mark, and drops one step per 5 quiet minutes.</li>
+      <li>A visitor whose own traffic looks off always gets one level more than everyone else.</li>
+    </ul></details>
+      </section>
+
+  <section class="trip duress" id="duress" aria-labelledby="duress-h" hidden>
+    <div class="sec-h"><h2 class="label" id="duress-h">Hand-ups</h2><span class="sub">the last 24 hours</span></div>
+    <p class="blast-lede" id="duress-lede"></p>
+    <dl class="stats" id="duress-stats"></dl>
+    <div class="table-wrap"><table class="routes trips" id="duress-table" aria-label="What the first model suspected, and how often the stronger one agreed"></table></div>
+    <figure>
+      <figcaption><span class="cap">Latest</span></figcaption>
+      <ol class="ops" id="duress-log"></ol>
+    </figure>
+    <details class="rules" hidden><summary>The rules</summary><ul id="duress-note"></ul></details>
+  </section>
+
+  <section class="reflexes" id="reflexes" aria-labelledby="reflexes-h" hidden>
+    <div class="sec-h"><h2 class="label" id="reflexes-h">Reflexes</h2><span class="sub">the last 24 hours</span></div>
+    <p class="reflex-lede">When the model refuses an attack that will come back unchanged, the gateway learns to refuse the next one itself, in under a millisecond. The slow loop trains the fast one.</p>
+    <dl class="stats" id="reflex-stats"></dl>
+    <div class="pair">
+      <figure>
+        <figcaption><span class="cap">Reaction time</span><span class="sub">log scale</span></figcaption>
+        <ol class="react" id="reflex-react" aria-label="How long each takes to react"></ol>
+        <p class="react-note" id="reflex-react-note"></p>
+      </figure>
+      <figure>
+        <figcaption><span class="cap">Live reflexes</span><span class="sub">what each looks at, never what it matches</span></figcaption>
+        <ol class="ops" id="reflex-log"></ol>
+      </figure>
+    </div>
+    <details class="rules" hidden><summary>The rules</summary><ul id="reflex-note"></ul></details>
+  </section>
+
+  <section class="budget st-ok" id="budget" aria-labelledby="budget-h" hidden>
+    <div class="sec-h"><h2 class="label" id="budget-h">Thinking budget</h2><span class="sub" id="budget-sub"></span></div>
+    <p class="budget-lede">Model time is spent like a security budget: more on suspicious visitors, never past the owner's cap.</p>
+    <div class="gauges" id="budget-gauges"></div>
+    <p class="budget-state" id="budget-state" role="status" aria-live="polite"></p>
+    <dl class="stats" id="budget-stats"></dl>
+    <figure>
+      <figcaption><span class="cap">Cost of a request</span><span class="sub">by alert level</span></figcaption>
+      <ol class="ladder costs" id="budget-costs" aria-label="Cost of a request at each alert level"></ol>
+    </figure>
+    <details class="rules" hidden><summary>The rules</summary><ul id="budget-note"></ul></details>
+  </section>
+
+  <section class="traps arena-panel" id="arena" aria-labelledby="arena-h" hidden>
+    <div class="sec-h"><h2 class="label" id="arena-h">Arena</h2></div>
+    <p class="decoy-lede">Point a coding agent at this backend and its run gets a public fight card: what answered each request, what the defences did, and whose loop was faster. <a href="/arena">Send yours.</a></p>
+    <dl class="stats" id="arena-stats"></dl>
+    <figure>
+      <figcaption><span class="cap">Latest runs</span><span class="sub">agents are self-reported</span></figcaption>
+      <ol class="ops" id="arena-log"></ol>
+    </figure>
+  </section>
+
+  <nav class="ranges" aria-label="Time range">
+    <div class="tabs" role="radiogroup" aria-label="Time range" id="ranges">
+      <button type="button" role="radio" data-range="300" aria-checked="false">Live</button>
+      <button type="button" role="radio" data-range="3600" aria-checked="false">1 hour</button>
+      <button type="button" role="radio" data-range="86400" aria-checked="true">24 hours</button>
+      <button type="button" role="radio" data-range="604800" aria-checked="false">7 days</button>
+      <button type="button" role="radio" data-range="2592000" aria-checked="false">30 days</button>
+    </div>
+    <span class="range-note"><span id="range-note"></span><span class="live" id="live"><span class="live-dot" aria-hidden="true"></span><span id="live-text">Connecting</span></span></span>
+  </nav>
+
+  <section class="lead" aria-labelledby="lat-h">
+    <h2 class="label" id="lat-h">Agent latency</h2>
+    <div class="figures">
+      <div class="figure hero"><div class="fv" id="f-p50">–</div><div class="fl"><b>p50</b></div></div>
+      <div class="figure hero second"><div class="fv" id="f-p90">–</div><div class="fl"><b>p90</b></div></div>
+      <dl class="facts" id="lat-facts"></dl>
+    </div>
+    <div class="pair">
+      <figure>
+        <figcaption><span class="cap">Distribution</span><span class="sub" id="dist-sub"></span></figcaption>
+        <div class="chart" id="c-dist"></div>
+      </figure>
+      <figure>
+        <figcaption><span class="cap">Over time</span><span class="sub">p50 to p90 per interval</span></figcaption>
+        <div class="chart" id="c-lat"></div>
+      </figure>
+    </div>
+    <div class="table-wrap"><table class="routes" id="routes" aria-label="Agent latency by kind of request"></table></div>
+  </section>
+
+  <section aria-labelledby="run-h">
+    <div class="sec-h"><h2 class="label" id="run-h">Inside a run</h2><span class="sub" id="run-sub"></span></div>
+    <dl class="stats" id="phase-stats"></dl>
+    <div id="c-phases"></div>
+    <div class="pair run-detail mt">
+      <figure>
+        <figcaption>
+          <span class="cap">One run</span><span class="sub" id="wf-title"></span>
+          <span class="stepper"><button type="button" id="wf-prev" aria-label="Newer run">←</button><button type="button" id="wf-next" aria-label="Older run">→</button></span>
+        </figcaption>
+        <div class="wf" id="wf"></div>
+      </figure>
+      <figure class="narrow">
+        <figcaption><span class="cap">Tools</span><span class="sub">time each call ran</span></figcaption>
+        <table class="routes tools" id="tools"></table>
+      </figure>
+    </div>
+  </section>
+
+  <section aria-labelledby="where-h">
+    <div class="sec-h"><h2 class="label" id="where-h">Requests</h2><span class="sub">by where each was answered</span></div>
+    <dl class="stats" id="stats"></dl>
+    <div id="c-share"></div>
+    <figure class="mt">
+      <figcaption><span class="cap">Per second</span></figcaption>
+      <div class="chart" id="c-tiers"></div>
+    </figure>
+  </section>
+
+  <section aria-labelledby="now-h">
+    <div class="sec-h"><h2 class="label" id="now-h">Now</h2><span class="sub">last 5 s</span></div>
+    <ol class="pipe" id="pipe"></ol>
+    <ul class="working" id="working"></ul>
+  </section>
+
+  <section aria-labelledby="box-h">
+    <div class="sec-h"><h2 class="label" id="box-h">Machine</h2></div>
+    <div class="pair">
+      <figure>
+        <figcaption><span class="cap">CPU</span><span class="sub" id="cpu-sub"></span><span class="now" id="cpu-now"></span></figcaption>
+        <div class="chart" id="c-cpu"></div>
+      </figure>
+      <figure>
+        <figcaption><span class="cap">Memory</span><span class="sub" id="mem-sub"></span><span class="now" id="mem-now"></span></figcaption>
+        <div class="chart" id="c-mem"></div>
+      </figure>
+    </div>
+    <div class="pair mt">
+      <figure>
+        <figcaption><span class="cap">Agent pool</span></figcaption>
+        <div class="chart" id="c-pool"></div>
+      </figure>
+      <figure>
+        <figcaption><span class="cap">Model spend</span><span class="sub">USD</span></figcaption>
+        <div class="chart" id="c-cost"></div>
+      </figure>
+    </div>
+  </section>
+
+  <section aria-labelledby="traffic-h" id="traffic" hidden>
+    <div class="sec-h"><h2 class="label" id="traffic-h">Visitors</h2><span class="sub" id="traffic-sub"></span></div>
+    <dl class="stats" id="traffic-totals"></dl>
+    <div class="tgrid" id="traffic-lists"></div>
+    <p class="note">Page loads only. No addresses are shown.</p>
+  </section>
+
+  <section aria-labelledby="feed-h">
+    <div class="sec-h">
+      <h2 class="label" id="feed-h">Runs</h2><span class="sub" id="feed-count"></span>
+    </div>
+    <div class="runs-wrap" id="feed-wrap" hidden>
+      <table class="runs" aria-label="Agent runs, newest first">
+        <thead><tr><th></th><th>Time</th><th>Request</th><th class="c-num">Status</th><th class="c-num">Took</th><th class="c-num">Turns</th><th class="c-num">Cost</th><th>Spans</th><th></th></tr></thead>
+        <tbody id="feed"></tbody>
+      </table>
+    </div>
+    <p class="empty-note" id="feed-empty" hidden>No runs yet.</p>
+  </section>
+
+  <section aria-labelledby="models-h">
+    <div class="sec-h"><h2 class="label" id="models-h">Setup</h2></div>
+    <dl class="kv" id="models"></dl>
+  </section>
+
+  <footer class="foot">Stack: nginx or Vercel + Modal, node, sqlite, duckdb, claude code agents. <a href="https://github.com/hyfather/rhttp" target="_blank" rel="noopener noreferrer">GitHub</a> <a href="https://github.com/hyfather/rhttp#deploy-your-own" target="_blank" rel="noopener noreferrer">Run your own</a></footer>
+</main>
+</body>
+</html>
